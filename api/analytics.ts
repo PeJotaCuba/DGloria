@@ -140,17 +140,25 @@ function getPeriodRange(period: AnalyticsPeriod): {
   periodLabel: string;
   since: string;
   until: string;
+  countUntil: string;
   startDate: string;
   endDate: string;
 } {
   const now = new Date();
   const todayStr = formatHavanaDateString(now);
+  const nowIso = now.toISOString();
+  // Vercel /visits/count truncates `until` down to 00:00:00.000Z UTC of the given day,
+  // which omits all visits from the current UTC day unless `until` advances to next UTC midnight.
+  const countUntil = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0, 0)
+  ).toISOString();
 
   if (period === 'today') {
     return {
       periodLabel: 'Hoy',
       since: getHavanaDayStartUtcIso(todayStr),
-      until: now.toISOString(),
+      until: nowIso,
+      countUntil,
       startDate: todayStr,
       endDate: todayStr,
     };
@@ -161,7 +169,8 @@ function getPeriodRange(period: AnalyticsPeriod): {
     return {
       periodLabel: 'Últimos 7 días',
       since: getHavanaDayStartUtcIso(startDate),
-      until: now.toISOString(),
+      until: nowIso,
+      countUntil,
       startDate,
       endDate: todayStr,
     };
@@ -171,7 +180,8 @@ function getPeriodRange(period: AnalyticsPeriod): {
   return {
     periodLabel: 'Últimos 30 días',
     since: getHavanaDayStartUtcIso(startDate),
-    until: now.toISOString(),
+    until: nowIso,
+    countUntil,
     startDate,
     endDate: todayStr,
   };
@@ -755,7 +765,7 @@ export async function handleAnalyticsRequest(
     const totalCountPromise = fetchVercelAnalyticsJson(
       buildVercelQueryUrl(VERCEL_COUNT_URL, vercelConfig, {
         since: range.since,
-        until: range.until,
+        until: range.countUntil,
         filter: prodFilter,
       }),
       vercelToken
@@ -764,7 +774,7 @@ export async function handleAnalyticsRequest(
     const menuCountPromise = fetchVercelAnalyticsJson(
       buildVercelQueryUrl(VERCEL_COUNT_URL, vercelConfig, {
         since: range.since,
-        until: range.until,
+        until: range.countUntil,
         filter: menuProdFilter,
       }),
       vercelToken
