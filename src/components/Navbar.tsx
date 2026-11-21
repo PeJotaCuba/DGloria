@@ -16,6 +16,7 @@ import { WebReservationManagementModal } from './WebReservationManagementModal';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { getReservationButtonMeta } from '../utils/reservations';
+import { setAnalyticsAdminPanelOpen } from '../lib/analytics';
 
 interface NavbarProps {
   onNavigate?: (sectionId: string) => void;
@@ -151,6 +152,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
     login,
     logout,
   } = useWebAuth(dvc, status);
+
+  useEffect(() => {
+    setAnalyticsAdminPanelOpen(showDVCModal || showAuthModal || showManagementModal);
+    return () => setAnalyticsAdminPanelOpen(false);
+  }, [showDVCModal, showAuthModal, showManagementModal]);
 
   useEffect(() => {
     const openGestionIfAuthorized = () => {

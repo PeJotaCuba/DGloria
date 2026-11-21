@@ -28,9 +28,11 @@ import {
   Bell,
   BellOff,
   MessageSquare,
+  BarChart3,
 } from 'lucide-react';
 import { useWebPush } from '../hooks/useWebPush';
 import { ContactAction } from './ContactAction';
+import { WebAnalyticsPanel } from './WebAnalyticsPanel';
 
 interface WebReservationManagementModalProps {
   isOpen: boolean;
@@ -41,7 +43,7 @@ interface WebReservationManagementModalProps {
   onLogout: () => Promise<void>;
 }
 
-type MainSection = 'gestion' | 'solicitud';
+type MainSection = 'gestion' | 'solicitud' | 'estadisticas';
 type ManagementTab =
   | 'Pendientes'
   | 'Confirmadas'
@@ -317,7 +319,7 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
       <header
         className={`border-b border-[#E9E2D6]/15 bg-[#1A1A1A] shrink-0 ${
           isLandscape
-            ? 'px-4 sm:px-6 lg:px-8 py-2.5 lg:py-3.5 flex items-center justify-between gap-3 lg:gap-4'
+            ? 'px-4 sm:px-6 lg:px-8 py-2.5 lg:py-3.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 lg:gap-4'
             : 'px-4 py-3 flex flex-col gap-3'
         }`}
       >
@@ -328,7 +330,7 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
                 isLandscape ? 'text-base sm:text-lg lg:text-xl' : 'text-lg'
               }`}
             >
-              Gestión WEB de Reservaciones
+              Gestión Web
             </h1>
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] text-[#E9E2D6]/70">
               <span className="truncate max-w-[220px] sm:max-w-none">
@@ -340,12 +342,34 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
               <span className="font-mono text-[#8A8380]">{dvcCode}</span>
             </div>
           </div>
+
+          {!isLandscape && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-2.5 py-1.5 rounded-lg border border-[#E9E2D6]/20 text-[11px] font-medium text-[#E9E2D6] hover:text-[#FFFBF2] hover:bg-[#2A2A2A] transition-colors flex items-center gap-1 whitespace-nowrap"
+                title="Minimizar panel y ver la página pública"
+              >
+                <X size={13} />
+                <span>Web</span>
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-500/40 text-[11px] font-semibold uppercase tracking-wider text-red-200 transition-colors flex items-center gap-1 whitespace-nowrap"
+              >
+                <LogOut size={13} />
+                <span>Salir</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {isLandscape ? (
           <>
-            {/* Horizontal: GESTIÓN / SOLICITUD side-by-side */}
-            <div className="flex items-center gap-1.5 bg-[#121212] p-1 rounded-lg border border-[#E9E2D6]/15 shrink-0">
+            {/* Horizontal: GESTIÓN / SOLICITUD / ESTADÍSTICAS centrados */}
+            <div className="flex items-center gap-1.5 bg-[#121212] p-1 rounded-lg border border-[#E9E2D6]/15 shrink-0 justify-self-center">
               <button
                 type="button"
                 onClick={() => setMainSection('gestion')}
@@ -370,10 +394,22 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
                 <PlusCircle size={14} />
                 <span>Solicitud</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setMainSection('estadisticas')}
+                className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors ${
+                  mainSection === 'estadisticas'
+                    ? 'bg-[#9B1B30] text-[#FFFBF2]'
+                    : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
+                }`}
+              >
+                <BarChart3 size={14} />
+                <span>Estadísticas</span>
+              </button>
             </div>
 
             {/* Horizontal: Volver a la web / SALIR side-by-side */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 justify-self-end">
               <button
                 type="button"
                 onClick={onClose}
@@ -394,54 +430,44 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
             </div>
           </>
         ) : (
-          /* Mobile Portrait: Left (GESTIÓN above SOLICITUD) & Right (Volver a la web above SALIR) */
-          <div className="grid grid-cols-2 gap-2.5 w-full">
-            <div className="flex flex-col gap-1 bg-[#121212] p-1 rounded-lg border border-[#E9E2D6]/15">
-              <button
-                type="button"
-                onClick={() => setMainSection('gestion')}
-                className={`w-full px-3 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${
-                  mainSection === 'gestion'
-                    ? 'bg-[#9B1B30] text-[#FFFBF2]'
-                    : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
-                }`}
-              >
-                <LayoutGrid size={14} />
-                <span>Gestión</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMainSection('solicitud')}
-                className={`w-full px-3 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${
-                  mainSection === 'solicitud'
-                    ? 'bg-[#9B1B30] text-[#FFFBF2]'
-                    : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
-                }`}
-              >
-                <PlusCircle size={14} />
-                <span>Solicitud</span>
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-1.5 justify-center">
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full px-3 py-1.5 rounded-lg border border-[#E9E2D6]/20 text-xs font-medium text-[#E9E2D6] hover:text-[#FFFBF2] hover:bg-[#2A2A2A] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
-                title="Minimizar panel y ver la página pública"
-              >
-                <X size={14} />
-                <span>Volver a la web</span>
-              </button>
-              <button
-                type="button"
-                onClick={onLogout}
-                className="w-full px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-500/40 text-xs font-semibold uppercase tracking-wider text-red-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
-              >
-                <LogOut size={14} />
-                <span>Salir</span>
-              </button>
-            </div>
+          /* Mobile Portrait: Centered 3-button switcher */
+          <div className="grid grid-cols-3 gap-1 bg-[#121212] p-1 rounded-lg border border-[#E9E2D6]/15 w-full">
+            <button
+              type="button"
+              onClick={() => setMainSection('gestion')}
+              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+                mainSection === 'gestion'
+                  ? 'bg-[#9B1B30] text-[#FFFBF2]'
+                  : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
+              }`}
+            >
+              <LayoutGrid size={13} />
+              <span>Gestión</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMainSection('solicitud')}
+              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+                mainSection === 'solicitud'
+                  ? 'bg-[#9B1B30] text-[#FFFBF2]'
+                  : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
+              }`}
+            >
+              <PlusCircle size={13} />
+              <span>Solicitud</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMainSection('estadisticas')}
+              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+                mainSection === 'estadisticas'
+                  ? 'bg-[#9B1B30] text-[#FFFBF2]'
+                  : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
+              }`}
+            >
+              <BarChart3 size={13} />
+              <span>Estadísticas</span>
+            </button>
           </div>
         )}
       </header>
@@ -452,7 +478,9 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
           isLandscape ? 'p-3 sm:p-5 lg:p-8 space-y-4 lg:space-y-6' : 'p-4 space-y-5'
         }`}
       >
-        {mainSection === 'solicitud' ? (
+        {mainSection === 'estadisticas' ? (
+          <WebAnalyticsPanel sessionToken={sessionToken} dvcCode={dvcCode} />
+        ) : mainSection === 'solicitud' ? (
           /* ================= SOLICITUD (PARA USUARIOS AUTORIZADOS) ================= */
           <div className="max-w-2xl mx-auto glass-panel-dark rounded-2xl p-6 sm:p-8 border border-[#E9E2D6]/15 space-y-6">
             <div>

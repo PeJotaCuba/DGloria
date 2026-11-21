@@ -13,7 +13,12 @@ import { ReservationLookupPage } from './pages/ReservationLookupPage';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
 import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
+import { Analytics } from '@vercel/analytics/react';
 import { useDeviceIdentity } from './hooks/useDeviceIdentity';
+import {
+  filterVercelAnalyticsEvent,
+  PRODUCTION_ANALYTICS_HOSTNAME,
+} from './lib/analytics';
 
 export default function App() {
   // Inicializar identidad del dispositivo (DVC) para identificación de navegador
@@ -38,65 +43,82 @@ export default function App() {
   const isMenu = normalizedPath === '/menu' || normalizedPath === '/menu/index.html' || normalizedPath === '/menu.html';
   const isConsulta = normalizedPath === '/consulta' || normalizedPath === '/consulta/index.html' || normalizedPath === '/consulta.html';
 
-  // Si la ruta es /menu, renderizar la página exclusiva del menú
-  if (isMenu) {
+  const renderContent = () => {
+    // Si la ruta es /menu, renderizar la página exclusiva del menú
+    if (isMenu) {
+      return (
+        <div className="safe-area-pt safe-area-pb">
+          <MenuPage />
+          <PWAInstallBanner />
+          <PWAUpdatePrompt />
+          <OfflineIndicator />
+        </div>
+      );
+    }
+
+    // Si la ruta es /consulta, renderizar la página de búsqueda de reservaciones
+    if (isConsulta) {
+      return (
+        <div className="safe-area-pt safe-area-pb">
+          <ReservationLookupPage />
+          <PWAInstallBanner />
+          <PWAUpdatePrompt />
+          <OfflineIndicator />
+        </div>
+      );
+    }
+
+    // Página de inicio (Landing Page)
     return (
-      <div className="safe-area-pt safe-area-pb">
-        <MenuPage />
+      <div className="relative min-h-screen bg-[#1E1E1E] text-[#FFFBF2] overflow-x-hidden selection:bg-[#9B1B30] selection:text-[#FFFBF2] safe-area-pb">
+        {/* Permanent Immersive Photographic Background with Smooth Scroll Zoom */}
+        <ImmersiveBackground
+          progress={progress}
+          prefersReducedMotion={prefersReducedMotion}
+        />
+
+        {/* Top Navigation Bar with 3-Zone Contract */}
+        <Navbar />
+
+        {/* Structured Sections Layer */}
+        <main className="relative z-10 flex flex-col">
+          {/* 1. Portada / Hero */}
+          <HeroSection />
+
+          {/* 2. Presentación del Negocio / Concepto Bar-Terraza */}
+          <AboutSection />
+
+          {/* 3. Menú / Catálogo de Consulta */}
+          <MenuSection />
+
+          {/* 4. Reservas / Solicitud */}
+          <ReservationSection />
+
+          {/* 5. Información Práctica & Contacto */}
+          <ContactSection />
+        </main>
+
+        {/* 6. Pie de Página */}
+        <Footer />
         <PWAInstallBanner />
         <PWAUpdatePrompt />
         <OfflineIndicator />
       </div>
     );
-  }
+  };
 
-  // Si la ruta es /consulta, renderizar la página de búsqueda de reservaciones
-  if (isConsulta) {
-    return (
-      <div className="safe-area-pt safe-area-pb">
-        <ReservationLookupPage />
-        <PWAInstallBanner />
-        <PWAUpdatePrompt />
-        <OfflineIndicator />
-      </div>
-    );
-  }
+  const isProductionAnalyticsDomain =
+    typeof window !== 'undefined' &&
+    window.location.hostname.toLowerCase() === PRODUCTION_ANALYTICS_HOSTNAME;
 
-  // Página de inicio (Landing Page)
   return (
-    <div className="relative min-h-screen bg-[#1E1E1E] text-[#FFFBF2] overflow-x-hidden selection:bg-[#9B1B30] selection:text-[#FFFBF2] safe-area-pb">
-      {/* Permanent Immersive Photographic Background with Smooth Scroll Zoom */}
-      <ImmersiveBackground
-        progress={progress}
-        prefersReducedMotion={prefersReducedMotion}
+    <>
+      {renderContent()}
+      <Analytics
+        mode={isProductionAnalyticsDomain ? 'production' : 'development'}
+        debug={false}
+        beforeSend={filterVercelAnalyticsEvent}
       />
-
-      {/* Top Navigation Bar with 3-Zone Contract */}
-      <Navbar />
-
-      {/* Structured Sections Layer */}
-      <main className="relative z-10 flex flex-col">
-        {/* 1. Portada / Hero */}
-        <HeroSection />
-
-        {/* 2. Presentación del Negocio / Concepto Bar-Terraza */}
-        <AboutSection />
-
-        {/* 3. Menú / Catálogo de Consulta */}
-        <MenuSection />
-
-        {/* 4. Reservas / Solicitud */}
-        <ReservationSection />
-
-        {/* 5. Información Práctica & Contacto */}
-        <ContactSection />
-      </main>
-
-      {/* 6. Pie de Página */}
-      <Footer />
-      <PWAInstallBanner />
-      <PWAUpdatePrompt />
-      <OfflineIndicator />
-    </div>
+    </>
   );
 }
