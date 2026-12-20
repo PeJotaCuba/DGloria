@@ -29,10 +29,12 @@ import {
   BellOff,
   MessageSquare,
   BarChart3,
+  Activity,
 } from 'lucide-react';
 import { useWebPush } from '../hooks/useWebPush';
 import { ContactAction } from './ContactAction';
 import { WebAnalyticsPanel } from './WebAnalyticsPanel';
+import { WebControlPanel, isControlAuthorizedRole } from './WebControlPanel';
 
 interface WebReservationManagementModalProps {
   isOpen: boolean;
@@ -43,7 +45,7 @@ interface WebReservationManagementModalProps {
   onLogout: () => Promise<void>;
 }
 
-type MainSection = 'gestion' | 'solicitud' | 'estadisticas';
+type MainSection = 'gestion' | 'solicitud' | 'estadisticas' | 'control';
 type ManagementTab =
   | 'Pendientes'
   | 'Confirmadas'
@@ -60,6 +62,7 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
   user,
   onLogout,
 }) => {
+  const canAccessControl = isControlAuthorizedRole(user?.role);
   const [mainSection, setMainSection] = useState<MainSection>('gestion');
   const [activeTab, setActiveTab] = useState<ManagementTab>('Pendientes');
   const [showCustomers, setShowCustomers] = useState(false);
@@ -109,6 +112,12 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
       window.removeEventListener('orientationchange', updateOrientation);
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!canAccessControl && mainSection === 'control') {
+      setMainSection('gestion');
+    }
+  }, [canAccessControl, mainSection]);
 
   // Action sub-panels state
   const [actionMode, setActionMode] = useState<
@@ -368,12 +377,12 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
 
         {isLandscape ? (
           <>
-            {/* Horizontal: GESTIÓN / SOLICITUD / ESTADÍSTICAS centrados */}
+            {/* Horizontal: GESTIÓN / SOLICITUD / ESTADÍSTICAS / CONTROL centrados */}
             <div className="flex items-center gap-1.5 bg-[#121212] p-1 rounded-lg border border-[#E9E2D6]/15 shrink-0 justify-self-center">
               <button
                 type="button"
                 onClick={() => setMainSection('gestion')}
-                className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors ${
+                className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   mainSection === 'gestion'
                     ? 'bg-[#9B1B30] text-[#FFFBF2]'
                     : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
@@ -385,7 +394,7 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
               <button
                 type="button"
                 onClick={() => setMainSection('solicitud')}
-                className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors ${
+                className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   mainSection === 'solicitud'
                     ? 'bg-[#9B1B30] text-[#FFFBF2]'
                     : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
@@ -397,7 +406,7 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
               <button
                 type="button"
                 onClick={() => setMainSection('estadisticas')}
-                className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors ${
+                className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   mainSection === 'estadisticas'
                     ? 'bg-[#9B1B30] text-[#FFFBF2]'
                     : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
@@ -406,6 +415,20 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
                 <BarChart3 size={14} />
                 <span>Estadísticas</span>
               </button>
+              {canAccessControl && (
+                <button
+                  type="button"
+                  onClick={() => setMainSection('control')}
+                  className={`px-3 lg:px-4 py-1.5 lg:py-2 rounded-md text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                    mainSection === 'control'
+                      ? 'bg-[#9B1B30] text-[#FFFBF2]'
+                      : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
+                  }`}
+                >
+                  <Activity size={14} />
+                  <span>Control</span>
+                </button>
+              )}
             </div>
 
             {/* Horizontal: Volver a la web / SALIR side-by-side */}
@@ -430,12 +453,16 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
             </div>
           </>
         ) : (
-          /* Mobile Portrait: Centered 3-button switcher */
-          <div className="grid grid-cols-3 gap-1 bg-[#121212] p-1 rounded-lg border border-[#E9E2D6]/15 w-full">
+          /* Mobile Portrait: Centered switcher */
+          <div
+            className={`grid gap-1 bg-[#121212] p-1 rounded-lg border border-[#E9E2D6]/15 w-full ${
+              canAccessControl ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
+            }`}
+          >
             <button
               type="button"
               onClick={() => setMainSection('gestion')}
-              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                 mainSection === 'gestion'
                   ? 'bg-[#9B1B30] text-[#FFFBF2]'
                   : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
@@ -447,7 +474,7 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
             <button
               type="button"
               onClick={() => setMainSection('solicitud')}
-              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                 mainSection === 'solicitud'
                   ? 'bg-[#9B1B30] text-[#FFFBF2]'
                   : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
@@ -459,7 +486,7 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
             <button
               type="button"
               onClick={() => setMainSection('estadisticas')}
-              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors ${
+              className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                 mainSection === 'estadisticas'
                   ? 'bg-[#9B1B30] text-[#FFFBF2]'
                   : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
@@ -468,6 +495,20 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
               <BarChart3 size={13} />
               <span>Estadísticas</span>
             </button>
+            {canAccessControl && (
+              <button
+                type="button"
+                onClick={() => setMainSection('control')}
+                className={`w-full px-2 py-1.5 rounded-md text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
+                  mainSection === 'control'
+                    ? 'bg-[#9B1B30] text-[#FFFBF2]'
+                    : 'text-[#E9E2D6]/70 hover:text-[#FFFBF2]'
+                }`}
+              >
+                <Activity size={13} />
+                <span>Control</span>
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -478,7 +519,13 @@ export const WebReservationManagementModal: React.FC<WebReservationManagementMod
           isLandscape ? 'p-3 sm:p-5 lg:p-8 space-y-4 lg:space-y-6' : 'p-4 space-y-5'
         }`}
       >
-        {mainSection === 'estadisticas' ? (
+        {mainSection === 'control' && canAccessControl ? (
+          <WebControlPanel
+            sessionToken={sessionToken}
+            dvcCode={dvcCode}
+            user={user}
+          />
+        ) : mainSection === 'estadisticas' ? (
           <WebAnalyticsPanel sessionToken={sessionToken} dvcCode={dvcCode} />
         ) : mainSection === 'solicitud' ? (
           /* ================= SOLICITUD (PARA USUARIOS AUTORIZADOS) ================= */

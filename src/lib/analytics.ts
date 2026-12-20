@@ -6,6 +6,7 @@ const BLOCKED_PATH_SEGMENTS = [
   '/gestion',
   '/solicitud',
   '/estadisticas',
+  '/control',
   '/admin',
   '/auth',
   '/login',
@@ -105,6 +106,7 @@ export function filterVercelAnalyticsEvent(
         lowerHash.includes('gestion') ||
         lowerHash.includes('solicitud') ||
         lowerHash.includes('estadisticas') ||
+        lowerHash.includes('control') ||
         lowerHash.includes('admin')
       ) {
         return null;
